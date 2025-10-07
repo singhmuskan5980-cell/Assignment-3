@@ -1,0 +1,95 @@
+// Array of questions
+const quizData = [
+  {
+    question: "What is the capital of India?",
+    options: ["Mumbai", "Delhi", "Chennai", "Kolkata"],
+    correct: "Delhi"
+  },
+  {
+    question: "Which language runs in the browser?",
+    options: ["Java", "C", "Python", "JavaScript"],
+    correct: "JavaScript"
+  },
+  {
+    question: "What does CSS stand for?",
+    options: ["Central Style Sheets", "Cascading Style Sheets", "Cascading Simple Sheets", "Creative Style Sheets"],
+    correct: "Cascading Style Sheets"
+  }
+  // Add more questions as desired
+];
+
+let currentQuizIndex = 0;
+let score = 0;
+
+const quizContainer = document.getElementById('quiz');
+const questionEl = document.getElementById('question');
+const optionsEl = document.getElementById('options');
+const nextBtn = document.getElementById('next-btn');
+
+const resultContainer = document.getElementById('result');
+const scoreEl = document.getElementById('score');
+const restartBtn = document.getElementById('restart-btn');
+
+// Load the first question
+loadQuiz();
+
+function loadQuiz() {
+  // Clear previous
+  optionsEl.innerHTML = '';
+  nextBtn.disabled = true;
+
+  const currentQuizData = quizData[currentQuizIndex];
+  questionEl.textContent = currentQuizData.question;
+
+  currentQuizData.options.forEach(optionText => {
+    const btn = document.createElement('button');
+    btn.textContent = optionText;
+    btn.addEventListener('click', () => selectOption(btn, currentQuizData.correct));
+    optionsEl.appendChild(btn);
+  });
+}
+
+function selectOption(buttonEl, correctAnswer) {
+  // Disable all option buttons after one is clicked
+  const allBtns = optionsEl.querySelectorAll('button');
+  allBtns.forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === correctAnswer) {
+      btn.style.backgroundColor = '#28a745';  // green for correct
+    } else {
+      btn.style.backgroundColor = '#dc3545';  // red for wrong
+    }
+  });
+
+  // Check if the clicked one is correct
+  if (buttonEl.textContent === correctAnswer) {
+    score++;
+  }
+
+  nextBtn.disabled = false;  // allow going next
+}
+
+nextBtn.addEventListener('click', () => {
+  currentQuizIndex++;
+
+  if (currentQuizIndex < quizData.length) {
+    loadQuiz();
+  } else {
+    showResult();
+  }
+});
+
+function showResult() {
+  quizContainer.style.display = 'none';
+  resultContainer.style.display = 'block';
+  scoreEl.textContent = `${score} / ${quizData.length}`;
+}
+
+restartBtn.addEventListener('click', () => {
+  // reset state
+  currentQuizIndex = 0;
+  score = 0;
+  resultContainer.style.display = 'none';
+  quizContainer.style.display = 'block';
+  loadQuiz();
+});
